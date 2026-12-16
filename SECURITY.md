@@ -12,4 +12,6 @@ Scalar graph expressions and module functions are validated and bounded. General
 
 Electron disables Node integration, enables renderer sandboxing and context isolation, restricts IPC and external navigation, and serves only the packaged static app on loopback. Automatic updater checks are throttled. No version is downloaded or installed without the end user’s explicit native-dialog approval. Update checks rely on the maintainer-controlled GitHub release channel and checksummed artifacts; production distribution should add platform code signing.
 
+The optional Aurelia companion mode is a one-request child process, not a listening service. It accepts only the `project.status.read` capability, enforces an exact scope and short Wire Bus deadline, returns version and process availability, and exits. It has no screen, workspace, network, calculation, update, or execution authority. The local broker is responsible for resolving and verifying the installed Palamedes executable before launching it; credentials are never accepted in the request payload.
+
 Please report vulnerabilities privately to the repository owner through GitHub’s available private reporting channel; do not include API keys or sensitive workspaces in public issues.

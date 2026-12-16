@@ -6,6 +6,15 @@ const path = require('node:path');
 const { DAY_MS, shouldCheck, initialState, transition, updateCapability, isTrustedExternalUrl, resolveAssetPath } = require('./update-policy.cjs');
 const desktopMetadata = require('../package.json').palamedesDesktop || {};
 
+const providerMode = process.argv.includes('--aurelia-provider-stdio');
+
+if (providerMode) {
+  const { runStdio } = require('./aurelia-provider.cjs');
+  runStdio({ version: app.getVersion() })
+    .then(code => app.exit(code))
+    .catch(() => app.exit(2));
+} else {
+
 app.setName('Palamedes');
 const launchedForCheck = process.argv.includes('--check-updates');
 const smokeTest = process.env.PALAMEDES_SMOKE_TEST === '1';
@@ -168,4 +177,5 @@ else {
       dailyTimer.unref();
     }
   }).catch(error => { dialog.showErrorBox('Palamedes could not start', String(error?.message || error)); app.quit(); });
+}
 }

@@ -165,6 +165,12 @@ Read the script parameters before use. This repository does not register tasks o
 
 Tagged `v*` releases build Windows NSIS, macOS universal DMG/ZIP, and Linux AppImage/DEB installers, update metadata, and packaged-app smoke tests through GitHub Actions. Artifacts are published together after every platform succeeds. For a new release, update `package.json` and the lockfile, commit, then push a matching tag. macOS builds are ad-hoc signed, without Apple notarization; Gatekeeper may require explicit approval. Windows builds may trigger SmartScreen. Automatic updates support Windows and Linux AppImage; macOS requires a maintainer’s Developer ID signing/notarization setup, and DEB uses manual/package-manager updates. See [platform details](docs/PLATFORMS.md).
 
+## Aurelia provider status
+
+The installed desktop executable has one optional, read-only companion mode for Aurelia's Tool Center. Launching it with `--aurelia-provider-stdio` accepts one strict Wire Bus v1 JSON request on standard input, returns the installed Palamedes version and provider-process availability on standard output, then exits. The manifest is [`desktop/aurelia-provider-manifest.json`](desktop/aurelia-provider-manifest.json).
+
+This mode exposes only `project.status.read`. It cannot read a Palamedes workspace, capture a screen or window, use the network, execute calculations, install updates, or perform an OS action. It accepts no credential in the payload. Palamedes remains independently launchable and fully usable when Aurelia or Consilium is unavailable.
+
 ## Scope and accuracy
 
 Palamedes is a broad mathematical workspace, not a claim to solve every possible problem or emulate proprietary calculator firmware. CAS coverage and equation branches are finite. Graph sampling can miss features and singularities. Numerical solvers depend on starting values, conditioning, and convergence. General proofs, unrestricted natural language, exam certification, hardware sensor integration, and proprietary calculator program compatibility are outside its scope. The handbook is curated, not exhaustive.
