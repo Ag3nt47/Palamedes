@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "provider_id": "palamedes",
+  "display_name": "Palamedes",
+  "provider_version_source": "installed-application",
+  "wire_versions": ["1.0"],
+  "transport": {
+    "kind": "child-process-stdio",
+    "argument": "--aurelia-provider-stdio",
+    "one_request_per_process": true,
+    "max_request_bytes": 16384,
+    "authentication": "The local broker launches and verifies the installed Palamedes executable; no credential is accepted in the payload."
+  },
+  "capabilities": [
+    {
+      "id": "project.status.read",
+      "description": "Report the installed Palamedes version and provider-process availability.",
+      "input_schema": "aurelia-provider-request.schema.json",
+      "output_schema": "aurelia-provider-response.schema.json",
+      "scopes": ["project.status.read"],
+      "data": ["installed version", "observation time", "provider-process availability"],
+      "side_effects": "none"
+    }
+  ],
+  "permissions": {
+    "os_permissions": [],
+    "screen_or_window_access": false,
+    "workspace_access": false,
+    "network_access": false,
+    "execution_authority": false
+  },
+  "health": {
+    "capability": "project.status.read",
+    "source": "palamedes.provider-process"
+  },
+  "offline_behavior": "If Palamedes cannot be launched, the caller reports provider_offline. Palamedes itself remains independently launchable without Aurelia or Consilium.",
+  "resource_budget": {
+    "lifetime": "one request",
+    "max_request_bytes": 16384,
+    "network_requests": 0
+  },
+  "recovery": "A failed status request may be retried with a new request identifier. The capability is read-only and has no persistent side effects."
+}

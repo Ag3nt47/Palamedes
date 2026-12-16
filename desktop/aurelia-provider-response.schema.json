@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://palamedes.local/aurelia-provider-response.schema.json",
+  "title": "Palamedes read-only provider response",
+  "type": "object",
+  "required": [
+    "wire_version",
+    "message_id",
+    "message_type",
+    "correlation_id",
+    "causation_id",
+    "source",
+    "destination",
+    "sent_at",
+    "expires_at",
+    "idempotency_key",
+    "payload"
+  ],
+  "properties": {
+    "wire_version": { "const": "1.0" },
+    "message_id": { "type": "string", "format": "uuid" },
+    "message_type": {
+      "enum": ["aurelia.provider.status.result", "aurelia.provider.error"]
+    },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "causation_id": { "type": "string", "format": "uuid" },
+    "source": {
+      "allOf": [
+        { "$ref": "#/$defs/endpoint" },
+        { "type": "object", "properties": { "client_id": { "const": "palamedes" } } }
+      ]
+    },
+    "destination": { "$ref": "#/$defs/endpoint" },
+    "sent_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "type": "object", "properties": { "message_type": { "const": "aurelia.provider.status.result" } } },
+      "then": { "type": "object", "properties": { "payload": { "$ref": "#/$defs/status" } } }
+    },
+    {
+      "if": { "type": "object", "properties": { "message_type": { "const": "aurelia.provider.error" } } },
+      "then": { "type": "object", "properties": { "payload": { "$ref": "#/$defs/error" } } }
+    }
+  ],
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "required": ["client_id", "instance_id"],
+      "properties": {
+        "client_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+        "instance_id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$" }
+      },
+      "additionalProperties": false
+    },
+    "commonPayload": {
+      "type": "object",
+      "required": ["provider_id", "provider_version"],
+      "properties": {
+        "provider_id": { "const": "palamedes" },
+        "provider_version": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "status": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/commonPayload" },
+        {
+          "type": "object",
+          "required": [
+            "capability",
+            "scopes",
+            "status",
+            "health_source",
+            "observed_at",
+            "standalone_mode"
+          ],
+          "properties": {
+            "capability": { "const": "project.status.read" },
+            "scopes": {
+              "type": "array",
+              "prefixItems": [{ "const": "project.status.read" }],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            "status": { "const": "available" },
+            "health_source": { "const": "palamedes.provider-process" },
+            "observed_at": { "type": "string", "format": "date-time" },
+            "standalone_mode": { "const": "independent" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "error": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/commonPayload" },
+        {
+          "type": "object",
+          "required": ["code", "detail"],
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_request",
+                "unsupported_version",
+                "wrong_destination",
+                "expired_request",
+                "unsupported_capability",
+                "scope_denied"
+              ]
+            },
+            "detail": { "type": "string", "minLength": 1, "maxLength": 400 }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "additionalProperties": false
+}

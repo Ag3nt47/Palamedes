@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://palamedes.local/aurelia-provider-request.schema.json",
+  "title": "Palamedes read-only provider request",
+  "type": "object",
+  "required": [
+    "wire_version",
+    "message_id",
+    "message_type",
+    "correlation_id",
+    "source",
+    "destination",
+    "sent_at",
+    "expires_at",
+    "idempotency_key",
+    "payload"
+  ],
+  "properties": {
+    "wire_version": { "const": "1.0" },
+    "message_id": { "type": "string", "format": "uuid" },
+    "message_type": { "const": "aurelia.provider.request" },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "source": { "$ref": "#/$defs/endpoint" },
+    "destination": {
+      "allOf": [
+        { "$ref": "#/$defs/endpoint" },
+        { "type": "object", "properties": { "client_id": { "const": "palamedes" } } }
+      ]
+    },
+    "sent_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "payload": {
+      "type": "object",
+      "required": ["capability", "scopes"],
+      "properties": {
+        "capability": { "const": "project.status.read" },
+        "scopes": {
+          "type": "array",
+          "prefixItems": [{ "const": "project.status.read" }],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "required": ["client_id", "instance_id"],
+      "properties": {
+        "client_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+        "instance_id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
