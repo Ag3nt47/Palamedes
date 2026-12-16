@@ -102,10 +102,17 @@ test('expired, wrong-destination, and unsupported-version requests are refused',
   assert.equal(unsupported.payload.code, 'unsupported_version');
 });
 
-test('strict envelopes reject unknown fields and invalid identities', () => {
+test('strict envelopes reject unknown fields, invalid identities, and non-RFC3339 dates', () => {
   const extra = handle(request({ unexpected: true }));
   assert.equal(extra.payload.code, 'invalid_request');
   assert.throws(() => handle(request({ message_id: 'not-a-uuid' })), /valid message and correlation identifiers/);
+
+  const looseDates = request({
+    sent_at: 'December 16, 2026 17:59:30 UTC',
+    expires_at: 'December 16, 2026 18:00:30 UTC',
+  });
+  assert.equal(validateRequestSchema(looseDates), false, 'the fixture must remain outside the request schema');
+  assert.equal(handle(looseDates).payload.code, 'invalid_request');
 });
 
 test('stdio companion returns one result without launching the desktop', () => {
